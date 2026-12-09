@@ -113,10 +113,13 @@ CONTENT_KINDS = frozenset(("transcripts", "credentials", "settings", "caches"))
 
 
 # Agent names in the order rules are defined, without duplicates.
-def agents():
+def agents(rules=RULES):
     seen = set()
     result = []
-    for rule in RULES:
+    for rule in rules:
+        # Skip a rule with no agent name so the CLI filter never sees a blank.
+        if not rule.agent:
+            continue
         if rule.agent not in seen:
             seen.add(rule.agent)
             result.append(rule.agent)
