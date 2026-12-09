@@ -112,12 +112,22 @@ RULES = (
 CONTENT_KINDS = frozenset(("transcripts", "credentials", "settings", "caches"))
 
 
+# Normalise an agent name so spacing and case do not create duplicate entries.
+def _agent_key(name):
+    if not isinstance(name, str):
+        return ""
+    return name.strip().lower()
+
+
 # Agent names in the order rules are defined, without duplicates.
 def agents():
     seen = set()
     result = []
     for rule in RULES:
-        if rule.agent not in seen:
-            seen.add(rule.agent)
-            result.append(rule.agent)
+        key = _agent_key(rule.agent)
+        # Skip unnamed entries and names that repeat an earlier one.
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        result.append(rule.agent.strip())
     return result
